@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "effect": "3.8.4"
+    "effect": "3.8.4",
+    "@effect/schema": "0.74.1"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
