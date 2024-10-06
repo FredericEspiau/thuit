@@ -1,0 +1,12 @@
+{
+  "$schema": "https://swc.rs/schema.json",
+  "jsc": {
+    "externalHelpers": true,
+    "keepClassNames": true,
+    "parser": {
+      "syntax": "typescript"
+    },
+    "target": "esnext"
+  },
+  "minify": false
+}

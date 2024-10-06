@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "effect": "3.8.4"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@swc/cli": "0.4.1-nightly.20240914",
+    "@swc/core": "1.7.26",
+    "@swc/helpers": "0.5.13",
+    "@types/node": "20.16.10",
+    "chokidar": "3.6.0",
+    "concurrently": "9.0.1",
+    "typescript": "5.6.2"
+  },
+  "name": "server",
+  "private": true,
+  "scripts": {
+    "build": "npx swc ./src --out-dir ./dist --watch",
+    "test": "concurrently \"pnpm build\" \"node --test --watch\""
+  },
+  "type": "module",
+  "version": "0.0.0"
+}
