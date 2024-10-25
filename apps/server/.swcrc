@@ -6,6 +6,10 @@
     "parser": {
       "syntax": "typescript"
     },
+    "paths": {
+      "#*": ["./src/*"]
+    },
+    "baseUrl": "./",
     "target": "esnext"
   },
   "minify": false

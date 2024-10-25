@@ -1,4 +1,5 @@
 import { Schema as S } from "@effect/schema";
+import { isString } from "effect/Predicate";
 
 export type NonEmpty = S.Schema<string, string>;
 export const NonEmpty: NonEmpty = S.NonEmptyString;
@@ -22,5 +23,4 @@ export const LENGTH_LONG = 4096;
 export type LengthLong = S.Schema<string, string>;
 export const LengthLong: LengthLong = S.String.pipe(S.maxLength(LENGTH_LONG));
 
-export type Is = (_: unknown) => _ is string;
-export const is: Is = (_): _ is string => typeof _ === "string";
+export const is = isString;

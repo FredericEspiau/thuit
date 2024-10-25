@@ -1,27 +1,34 @@
-import assert from "node:assert/strict";
-import { suite as feature, suite as rule, test as scenario } from "node:test";
+import { Exit } from "effect";
 import * as E from "effect/Effect";
+
 import {
-  ALL_PLACES,
-  LILLE_100_2024_10_10,
-} from "../domain/place/place.fixtures.js";
-import { GetAllPlaces, type Place } from "../domain/place/place.js";
-import { TechnicalError } from "../domain/technical-error.js";
+  expect,
+  suite as feature,
+  suite as rule,
+  test as scenario,
+} from "vitest";
+
+import * as Errs from "#domain/errs.js";
+import * as Place from "#domain/place.js";
+
 import { findPlaces } from "./find-places.js";
 
 feature("Find places", () => {
   rule("In a given city ", () => {
     scenario(
       `
-      Given a place called TheatreOne and a place called TheatreTwo
+      Given we have two places
       When asking for all places
-      Then the result should be both TheatreOne and TheatreTwo`,
+      Then the result should be those two places`,
       async () => {
-        const runnable = E.provideService(findPlaces(), GetAllPlaces, () =>
-          E.succeed(ALL_PLACES),
+        const ALL_PLACES = [Place.Fixtures.build(), Place.Fixtures.build()];
+        const runnable = E.provideService(
+          findPlaces(),
+          Place.Gateways.GetAllPlaces,
+          () => E.succeed(ALL_PLACES),
         );
         const result = await E.runPromiseExit(runnable);
-        assert.deepStrictEqual(result, E.succeed(ALL_PLACES));
+        expect(result).toStrictEqual(E.succeed(ALL_PLACES));
       },
     );
     scenario(
@@ -30,13 +37,15 @@ feature("Find places", () => {
       When asking for all places in Lille
       Then the result should be only TheatreOne`,
       async () => {
+        const IN_LILLE = Place.Fixtures.build(Place.Fixtures.inCity("Lille"));
+        const ALL_PLACES = [IN_LILLE, Place.Fixtures.build()];
         const runnable = E.provideService(
           findPlaces({ city: "Lille" }),
-          GetAllPlaces,
+          Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );
         const result = await E.runPromiseExit(runnable);
-        assert.deepStrictEqual(result, E.succeed([LILLE_100_2024_10_10]));
+        expect(result).toStrictEqual(E.succeed([IN_LILLE]));
       },
     );
     scenario(
@@ -45,30 +54,28 @@ feature("Find places", () => {
       When asking for all places in Nice
       Then the result should be empty`,
       async () => {
+        const ALL_PLACES = [
+          Place.Fixtures.build(Place.Fixtures.inCity("Lille")),
+          Place.Fixtures.build(Place.Fixtures.inCity("Paris")),
+        ];
         const runnable = E.provideService(
           findPlaces({ city: "Nice" }),
-          GetAllPlaces,
+          Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );
         const result = await E.runPromiseExit(runnable);
-        assert.deepStrictEqual(result, E.succeed([]));
+        expect(result).toStrictEqual(E.succeed([]));
       },
     );
   });
-  rule("If there is a technical error", () => {
-    scenario(
-      `
-      Given a place called TheatreOne and a place called TheatreTwo
-      When asking for all places
-      Then the result should be a technical error`,
-      async () => {
-        const runnable = E.provideService(findPlaces(), GetAllPlaces, () =>
-          E.fail(new TechnicalError()),
-        );
-        const result = await E.runPromiseExit(runnable);
-        assert.ok(E.isFailure(result));
-      },
+  scenario("Proxy technical errors", async () => {
+    const runnable = E.provideService(
+      findPlaces(),
+      Place.Gateways.GetAllPlaces,
+      () => E.fail(new Errs.TechnicalError()),
     );
+    const result = await E.runPromiseExit(runnable);
+    expect(Exit.isFailure(result)).toStrictEqual(true);
   });
   rule("For a certain budget", () => {
     scenario(
@@ -77,13 +84,18 @@ feature("Find places", () => {
       When asking for all places with a budget of 150
       Then the result should be TheatreOne`,
       async () => {
+        const COSTS_100 = Place.Fixtures.build(Place.Fixtures.costs(100));
+        const ALL_PLACES = [
+          COSTS_100,
+          Place.Fixtures.build(Place.Fixtures.costs(200)),
+        ];
         const runnable = E.provideService(
           findPlaces({ budget: { max: 150 } }),
-          GetAllPlaces,
+          Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );
         const result = await E.runPromiseExit(runnable);
-        assert.deepStrictEqual(result, E.succeed([LILLE_100_2024_10_10]));
+        expect(result).toStrictEqual(E.succeed([COSTS_100]));
       },
     );
   });
@@ -94,13 +106,22 @@ feature("Find places", () => {
       When asking for all places available on 2024-10-10
       Then the result should be TheatreOne`,
       async () => {
+        const AVAILABLE = Place.Fixtures.build(
+          Place.Fixtures.withAvailabilities(["2024-10-10"]),
+        );
+        const ALL_PLACES = [
+          AVAILABLE,
+          Place.Fixtures.build(
+            Place.Fixtures.withAvailabilities(["2023-05-05"]),
+          ),
+        ];
         const runnable = E.provideService(
           findPlaces({ date: "2024-10-10" }),
-          GetAllPlaces,
+          Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );
         const result = await E.runPromiseExit(runnable);
-        assert.deepStrictEqual(result, E.succeed([LILLE_100_2024_10_10]));
+        expect(result).toStrictEqual(E.succeed([AVAILABLE]));
       },
     );
   });

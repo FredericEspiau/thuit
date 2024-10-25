@@ -1,0 +1,25 @@
+---
+export const partial = true;
+
+if (Astro.request.method !== "POST") {
+  return Astro.redirect(null, 404);
+}
+
+const formData = await Astro.request.formData();
+const city = formData.get("city")?.toString();
+
+const result = await fetch("http://localhost:8080/find-places", {
+  method: "POST",
+  body: JSON.stringify({ city }),
+});
+
+const json = await result.json();
+
+console.log(json);
+---
+<div>I was clicked!</div>
+
+<!-- {result} -->
+
+
+<div>yooo</div>

@@ -1,22 +1,27 @@
-import { pipe } from "effect";
-import * as A from "effect/Array";
 import * as E from "effect/Effect";
-import * as Place from "../domain/place/place.js";
-import type { TechnicalError } from "../domain/technical-error.js";
+import { pipe } from "effect/Function";
+
+import type { TechnicalError } from "#domain/errs/technical-error.js";
+import * as Place from "#domain/place.js";
 
 interface Search {
+  budget?: { max?: number };
   city?: string;
   date?: string;
-  budget?: { max?: number };
 }
 
 export type FindPlaces = (
-  search?: Search,
-) => E.Effect<ReadonlyArray<Place.Place>, TechnicalError, Place.GetAllPlaces>;
+  search?: null | Search,
+) => E.Effect<
+  ReadonlyArray<Place.Place>,
+  TechnicalError,
+  Place.Gateways.GetAllPlaces
+>;
 
 export const findPlaces: FindPlaces = (search) =>
   E.gen(function* () {
-    const getAllPlaces = yield* Place.GetAllPlaces;
+    console.log("findPlaces", search);
+    const getAllPlaces = yield* Place.Gateways.GetAllPlaces;
     const places = yield* getAllPlaces();
     return pipe(
       places,

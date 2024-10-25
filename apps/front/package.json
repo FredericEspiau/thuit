@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@astrojs/alpinejs": "0.4.0",
+    "@astrojs/node": "8.3.4",
+    "@astrojs/check": "0.9.4",
+    "@types/alpinejs": "3.13.10",
+    "alpinejs": "3.14.3",
+    "astro": "4.16.7",
+    "htmx.org": "2.0.3",
+    "typescript": "5.6.3"
+  },
+  "name": "front",
+  "scripts": {
+    "astro": "astro",
+    "build": "astro check && astro build",
+    "dev": "astro dev",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "version": "0.0.1"
+}

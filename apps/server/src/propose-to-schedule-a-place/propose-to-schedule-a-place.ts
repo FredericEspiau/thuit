@@ -1,7 +1,8 @@
 import * as E from "effect/Effect";
-import * as Place from "../domain/place/place.js";
-import * as Proposal from "../domain/proposal/proposal.js";
-import type { TechnicalError } from "../domain/technical-error.js";
+
+import type { TechnicalError } from "#domain/errs/technical-error.js";
+import * as Place from "#domain/place.js";
+import * as Proposal from "#domain/proposal.js";
 
 interface Input {
   date: string;
@@ -9,18 +10,22 @@ interface Input {
 }
 
 interface Output
-  extends E.Effect<Proposal.Proposal, TechnicalError, Place.GetPlace> {}
+  extends E.Effect<
+    Proposal.Proposal,
+    TechnicalError,
+    Place.Gateways.GetPlace
+  > {}
 
 type ProposeToSchedule = (input: Input) => Output;
 
 export const proposeToSchedule: ProposeToSchedule = ({ date, id }) =>
   E.gen(function* () {
-    const getPlace = yield* Place.GetPlace;
+    const getPlace = yield* Place.Gateways.GetPlace;
     const place = yield* getPlace(id);
     const isAvailable = place.isAvailableAt(date);
     return new Proposal.Proposal({
       date,
-      id: Proposal.ProposalId.make("1"),
+      id: Proposal.Public.id.make("0192a51a-a1fe-7cc2-beec-448cc11f523f"),
       place: id,
       status: isAvailable ? "awaiting-confirmation" : "rejected",
     });

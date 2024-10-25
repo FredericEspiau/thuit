@@ -1,13 +1,17 @@
-import assert from "node:assert/strict";
-import { suite as feature, test as scenario } from "node:test";
+import { Exit } from "effect";
 import * as E from "effect/Effect";
+
 import {
-  LILLE_100_2024_10_10,
-  PARIS_200_NO_AVAILABILITIES,
-} from "../domain/place/place.fixtures.js";
-import * as Place from "../domain/place/place.js";
-import { PROPOSAL } from "../domain/proposal/proposal.fixture.js";
-import * as Proposal from "../domain/proposal/proposal.js";
+  expect,
+  suite as feature,
+  suite as rule,
+  test as scenario,
+} from "vitest";
+
+import * as Errs from "#domain/errs.js";
+import * as Place from "#domain/place.js";
+import * as Proposal from "#domain/proposal.js";
+
 import { proposeToSchedule } from "./propose-to-schedule-a-place.js";
 
 feature("Propose to schedule a place", () => {
@@ -17,22 +21,24 @@ feature("Propose to schedule a place", () => {
     When proposing to schedule for 2024-10-10
     Then proposal should be sent awaiting confirmation`,
     async () => {
+      const PLACE = Place.Fixtures.build(
+        Place.Fixtures.availableOn("2024-10-10"),
+      );
       const runnable = E.provideService(
         proposeToSchedule({
           date: "2024-10-10",
-          id: LILLE_100_2024_10_10.id,
+          id: PLACE.id,
         }),
-        Place.GetPlace,
-        () => E.succeed(LILLE_100_2024_10_10),
+        Place.Gateways.GetPlace,
+        () => E.succeed(PLACE),
       );
       const result = await E.runPromiseExit(runnable);
-      assert.deepStrictEqual(
-        result,
+      expect(result).toStrictEqual(
         E.succeed(
           new Proposal.Proposal({
             date: "2024-10-10",
-            id: PROPOSAL.id,
-            place: LILLE_100_2024_10_10.id,
+            id: Proposal.Public.id.make("0192a51a-a1fe-7cc2-beec-448cc11f523f"),
+            place: PLACE.id,
             status: "awaiting-confirmation",
           }),
         ),
@@ -45,26 +51,43 @@ feature("Propose to schedule a place", () => {
     When proposing to schedule for 2024-10-10
     Then proposal should be rejected`,
     async () => {
+      const PLACE = Place.Fixtures.build(Place.Fixtures.withAvailabilities([]));
       const runnable = E.provideService(
         proposeToSchedule({
           date: "2024-10-10",
-          id: PARIS_200_NO_AVAILABILITIES.id,
+          id: PLACE.id,
         }),
-        Place.GetPlace,
-        () => E.succeed(PARIS_200_NO_AVAILABILITIES),
+        Place.Gateways.GetPlace,
+        () => E.succeed(PLACE),
       );
       const result = await E.runPromiseExit(runnable);
-      assert.deepStrictEqual(
-        result,
+      expect(result).toStrictEqual(
         E.succeed(
           new Proposal.Proposal({
             date: "2024-10-10",
-            id: PROPOSAL.id,
-            place: PARIS_200_NO_AVAILABILITIES.id,
+            id: Proposal.Public.id.make("0192a51a-a1fe-7cc2-beec-448cc11f523f"),
+            place: PLACE.id,
             status: "rejected",
           }),
         ),
       );
+    },
+  );
+  scenario(
+    `
+    When there is a technical error
+    Then the result should be a failure because of a technical error`,
+    async () => {
+      const runnable = E.provideService(
+        proposeToSchedule({
+          date: "2024-10-10",
+          id: Place.Fixtures.build().id,
+        }),
+        Place.Gateways.GetPlace,
+        () => E.fail(new Errs.TechnicalError()),
+      );
+      const result = await E.runPromiseExit(runnable);
+      expect(Exit.isFailure(result)).toStrictEqual(true);
     },
   );
 });
