@@ -1,6 +1,4 @@
 import * as BigDecimal from "effect/BigDecimal";
-import * as DateTime from "effect/DateTime";
-import * as O from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as Entity from "#utils/entity.js";
@@ -9,64 +7,32 @@ import * as Id from "#utils/id.js";
 
 export * as Fixtures from "./place/fixtures.js";
 export * as Gateways from "./place/gateways.js";
+import * as Availability from "#domain/availability.js";
+import * as City from "#domain/city.js";
+import * as Price from "#domain/price.js";
 
-const CityName = Schema.String.annotations({
-  arbitrary: () => () => new FakerBuilder((faker) => faker.location.city()),
+const Name = Schema.String.annotations({
+  arbitrary: () => () => Fixture.build((faker) => faker.company.name()),
 }).pipe(
   Schema.minLength(1),
   Schema.maxLength(255),
   Schema.trimmed(),
-  Schema.brand("CityName"),
-);
-
-const Price = Schema.BigDecimal.annotations({
-  arbitrary: () => () =>
-    new FakerBuilder((faker) =>
-      BigDecimal.fromString(faker.commerce.price({ max: 1000, min: 10 })).pipe(
-        O.getOrElse(() => BigDecimal.fromNumber(0)),
-      ),
-    ),
-}).pipe(
-  Schema.greaterThanBigDecimal(BigDecimal.fromNumber(0)),
-  Schema.lessThanBigDecimal(BigDecimal.fromNumber(1000)),
-  Schema.brand("Price"),
-);
-
-const Name = Schema.String.pipe(
-  Schema.minLength(1),
-  Schema.maxLength(255),
-  Schema.trimmed(),
-  Fixture.scalar((faker) => faker.company.name()),
   Schema.brand("Name"),
 );
 
-const Availability = Schema.String.pipe(
-  Schema.trimmed(),
-  Schema.pattern(/^\d{4}-\d{2}-\d{2}$/),
-  Fixture.scalar((faker) =>
-    DateTime.unsafeMake(faker.date.soon()).pipe(
-      DateTime.format({
-        day: "2-digit",
-        locale: "sv-SE",
-        month: "2-digit",
-        year: "numeric",
-      }),
-    ),
-  ),
-  Schema.brand("Availability"),
-);
-
 export const Public = {
-  availabilities: Schema.Array(Availability).annotations({
+  availabilities: Schema.Array(Availability.Availability).annotations({
     arbitrary: () => () =>
-      new FakerBuilder((faker) =>
-        faker.helpers.multiple(() => Fixture.generate(Availability)),
+      Fixture.build((faker) =>
+        faker.helpers.multiple(() =>
+          Fixture.generate(Availability.Availability),
+        ),
       ),
   }),
-  city: CityName,
+  city: City.Name,
   id: Id.build("Place"),
   name: Name,
-  price: Price,
+  price: Price.Price,
 };
 
 export type Public = {
@@ -86,7 +52,7 @@ export class Place extends Entity.Entity<Place>("Place")(Public, Private) {
     return new Place({ ...this, ...props });
   }
 
-  isAvailableAt(date: typeof Availability) {
+  isAvailableAt(date: Availability.Availability) {
     return this.availabilities.includes(date);
   }
 }
@@ -102,5 +68,5 @@ export const keepOnlyPlacesWithinBudget =
     );
 
 export const keepOnlyPlacesAvailableAt =
-  (date: string) => (places: ReadonlyArray<Place>) =>
+  (date: Availability.Availability) => (places: ReadonlyArray<Place>) =>
     places.filter((place) => place.availabilities.includes(date));

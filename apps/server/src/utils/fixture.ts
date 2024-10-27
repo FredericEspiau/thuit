@@ -7,22 +7,6 @@ export const faker = new Faker({ locale: [en] });
 faker.seed(20210426);
 faker.setDefaultRefDate(new Date("2021-04-26"));
 
-export const scalar =
-  <A>(generator: (faker: Faker) => A) =>
-  (schema: Schema.Schema<A>) =>
-    schema.annotations({
-      arbitrary: () => () => new FakerBuilder(generator),
-    });
-
-export const array = <A, I, R>(schema: Schema.Schema<A, I, R>) =>
-  Arbitrary.arbitrary(
-    () => () =>
-      new FakerBuilder(
-        (faker) =>
-          faker.helpers.multiple(() => generate(schema)) as readonly A[],
-      ),
-  );
-
 export const generate = <A, I, R>(
   schema: Schema.Schema<A, I, R>,
   ...steps: Step<A>[]
@@ -48,5 +32,9 @@ export class FakerBuilder<T> extends FastCheck.Arbitrary<T> {
     return FastCheck.Stream.nil();
   }
 }
+
+export const build = <T>(
+  generator: (faker: Faker) => T,
+): FastCheck.Arbitrary<T> => new FakerBuilder(generator);
 
 export type Step<A> = (_: A) => A;

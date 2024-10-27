@@ -15,19 +15,13 @@ import * as Layer from "effect/Layer";
 import * as Errs from "#domain/errs.js";
 import * as Place from "#domain/place.js";
 
-import { findPlaces } from "./find-places/find-places.js";
+import * as FindPlaces from "./find-places/find-places.js";
 
 class RootApi extends HttpApiGroup.make("root").add(
   HttpApiEndpoint.post("findPlaces", "/find-places")
     .addSuccess(Schema.Array(Place.Place))
     .addError(Errs.TechnicalError)
-    .setPayload(
-      Schema.NullishOr(
-        Schema.Struct({
-          city: Schema.NullishOr(Schema.String).pipe(Schema.optional),
-        }),
-      ),
-    ),
+    .setPayload(FindPlaces.Input),
 ) {}
 
 class MyApi extends HttpApi.empty.add(RootApi) {}
@@ -37,7 +31,7 @@ const place = Place.Fixtures.build();
 const RootApiLive = HttpApiBuilder.group(MyApi, "root", (handlers) =>
   handlers.handle("findPlaces", ({ payload }) => {
     const runnable = E.provideService(
-      findPlaces({ city: payload?.city }),
+      FindPlaces.findPlaces(payload),
       Place.Gateways.GetAllPlaces,
       () => E.succeed([place]),
     );

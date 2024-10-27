@@ -1,20 +1,29 @@
 import * as E from "effect/Effect";
 import { pipe } from "effect/Function";
+import * as Schema from "effect/Schema";
 
-import type { TechnicalError } from "#domain/errs/technical-error.js";
+import * as Availability from "#domain/availability.js";
+import * as City from "#domain/city.js";
+import type * as Errs from "#domain/errs.js";
 import * as Place from "#domain/place.js";
 
-interface Search {
-  budget?: { max?: number };
-  city?: string;
-  date?: string;
-}
+export const Input = Schema.NullishOr(
+  Schema.partial(
+    Schema.Struct({
+      budget: Schema.partial(Schema.Struct({ max: Schema.Number })),
+      city: City.Name,
+      date: Availability.Availability,
+    }),
+  ),
+);
+
+export type Input = Schema.Schema.Type<typeof Input>;
 
 export type FindPlaces = (
-  search?: null | Search,
+  search?: Input,
 ) => E.Effect<
   ReadonlyArray<Place.Place>,
-  TechnicalError,
+  Errs.TechnicalError,
   Place.Gateways.GetAllPlaces
 >;
 
