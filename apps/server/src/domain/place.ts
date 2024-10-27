@@ -1,6 +1,7 @@
-import { Schema } from "@effect/schema";
-import { BigDecimal } from "effect";
+import * as BigDecimal from "effect/BigDecimal";
+import * as DateTime from "effect/DateTime";
 import * as O from "effect/Option";
+import * as Schema from "effect/Schema";
 
 import * as Entity from "#utils/entity.js";
 import * as Fixture from "#utils/fixture.js";
@@ -9,22 +10,25 @@ import * as Id from "#utils/id.js";
 export * as Fixtures from "./place/fixtures.js";
 export * as Gateways from "./place/gateways.js";
 
-const CityName = Schema.String.pipe(
+const CityName = Schema.String.annotations({
+  arbitrary: () => () => new FakerBuilder((faker) => faker.location.city()),
+}).pipe(
   Schema.minLength(1),
   Schema.maxLength(255),
   Schema.trimmed(),
-  Fixture.scalar((faker) => faker.location.city()),
   Schema.brand("CityName"),
 );
 
-const Price = Schema.BigDecimal.pipe(
+const Price = Schema.BigDecimal.annotations({
+  arbitrary: () => () =>
+    new FakerBuilder((faker) =>
+      BigDecimal.fromString(faker.commerce.price({ max: 1000, min: 10 })).pipe(
+        O.getOrElse(() => BigDecimal.fromNumber(0)),
+      ),
+    ),
+}).pipe(
   Schema.greaterThanBigDecimal(BigDecimal.fromNumber(0)),
   Schema.lessThanBigDecimal(BigDecimal.fromNumber(1000)),
-  Fixture.scalar((faker) =>
-    BigDecimal.fromString(faker.commerce.price({ max: 1000, min: 10 })).pipe(
-      O.getOrElse(() => BigDecimal.fromNumber(0)),
-    ),
-  ),
   Schema.brand("Price"),
 );
 
@@ -39,12 +43,26 @@ const Name = Schema.String.pipe(
 const Availability = Schema.String.pipe(
   Schema.trimmed(),
   Schema.pattern(/^\d{4}-\d{2}-\d{2}$/),
-  Fixture.scalar((faker) => faker.date.future().toISOString().split("T")[0]!),
+  Fixture.scalar((faker) =>
+    DateTime.unsafeMake(faker.date.soon()).pipe(
+      DateTime.format({
+        day: "2-digit",
+        locale: "sv-SE",
+        month: "2-digit",
+        year: "numeric",
+      }),
+    ),
+  ),
   Schema.brand("Availability"),
 );
 
 export const Public = {
-  availabilities: Schema.Array(Availability).pipe(Fixture.array(Availability)),
+  availabilities: Schema.Array(Availability).annotations({
+    arbitrary: () => () =>
+      new FakerBuilder((faker) =>
+        faker.helpers.multiple(() => Fixture.generate(Availability)),
+      ),
+  }),
   city: CityName,
   id: Id.build("Place"),
   name: Name,
@@ -68,7 +86,7 @@ export class Place extends Entity.Entity<Place>("Place")(Public, Private) {
     return new Place({ ...this, ...props });
   }
 
-  isAvailableAt(date: string) {
+  isAvailableAt(date: typeof Availability) {
     return this.availabilities.includes(date);
   }
 }

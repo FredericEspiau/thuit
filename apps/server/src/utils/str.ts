@@ -1,4 +1,4 @@
-import { Schema as S } from "@effect/schema";
+import { Schema as S } from "effect";
 import { isString } from "effect/Predicate";
 
 export type NonEmpty = S.Schema<string, string>;

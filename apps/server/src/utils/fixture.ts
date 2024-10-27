@@ -1,4 +1,4 @@
-import { Arbitrary, FastCheck, type Schema } from "@effect/schema";
+import { Arbitrary, FastCheck, type Schema } from "effect";
 
 import { en, Faker } from "@faker-js/faker";
 
@@ -7,8 +7,12 @@ export const faker = new Faker({ locale: [en] });
 faker.seed(20210426);
 faker.setDefaultRefDate(new Date("2021-04-26"));
 
-export const scalar = <A>(generator: (faker: Faker) => A) =>
-  Arbitrary.arbitrary(() => () => new FakerBuilder(generator));
+export const scalar =
+  <A>(generator: (faker: Faker) => A) =>
+  (schema: Schema.Schema<A>) =>
+    schema.annotations({
+      arbitrary: () => () => new FakerBuilder(generator),
+    });
 
 export const array = <A, I, R>(schema: Schema.Schema<A, I, R>) =>
   Arbitrary.arbitrary(

@@ -1,12 +1,7 @@
 import { Exit } from "effect";
 import * as E from "effect/Effect";
 
-import {
-  expect,
-  suite as feature,
-  suite as rule,
-  test as scenario,
-} from "vitest";
+import { expect, suite as feature, test as scenario } from "vitest";
 
 import * as Errs from "#domain/errs.js";
 import * as Place from "#domain/place.js";

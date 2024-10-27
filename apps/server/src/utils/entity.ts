@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { Schema } from "@effect/schema";
+import { Schema } from "effect";
 import { Equal, Hash } from "effect";
 
 type MissingSelfGeneric<
