@@ -8,6 +8,8 @@ import {
   test as scenario,
 } from "vitest";
 
+import * as Availability from "#domain/availability.js";
+import * as City from "#domain/city.js";
 import * as Errs from "#domain/errs.js";
 import * as Place from "#domain/place.js";
 
@@ -40,7 +42,7 @@ feature("Find places", () => {
         const IN_LILLE = Place.Fixtures.build(Place.Fixtures.inCity("Lille"));
         const ALL_PLACES = [IN_LILLE, Place.Fixtures.build()];
         const runnable = E.provideService(
-          findPlaces({ city: "Lille" }),
+          findPlaces({ city: City.Name.make("Lille") }),
           Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );
@@ -59,7 +61,7 @@ feature("Find places", () => {
           Place.Fixtures.build(Place.Fixtures.inCity("Paris")),
         ];
         const runnable = E.provideService(
-          findPlaces({ city: "Nice" }),
+          findPlaces({ city: City.Name.make("Nice") }),
           Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );
@@ -116,7 +118,7 @@ feature("Find places", () => {
           ),
         ];
         const runnable = E.provideService(
-          findPlaces({ date: "2024-10-10" }),
+          findPlaces({ date: Availability.Availability.make("2024-10-10") }),
           Place.Gateways.GetAllPlaces,
           () => E.succeed(ALL_PLACES),
         );

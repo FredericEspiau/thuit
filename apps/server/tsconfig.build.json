@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "#*": ["./src/*"]
+    }
+  },
+  "exclude": ["src/**/test.ts", "src/**/*.test.ts"],
+  "extends": "./tsconfig.json"
+}

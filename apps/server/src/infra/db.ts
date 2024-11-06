@@ -31,14 +31,14 @@ interface Config {
   database: string;
   host: string;
   password: string;
-  port: string;
+  port: number;
   user: string;
 }
 
 const getConnectionString = (config: Config | string) =>
   Str.is(config)
     ? config
-    : `postgres://${config.user}:${config.password}@${config.host}:${config.port}/${config.database}`;
+    : `postgres://${config.user}:${config.password}@${config.host}:${String(config.port)}/${config.database}`;
 
 export const connect = (config: Config | string) => {
   const connectionString = getConnectionString(config);

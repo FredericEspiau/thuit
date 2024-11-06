@@ -11,14 +11,15 @@ import * as Availability from "#domain/availability.js";
 import * as City from "#domain/city.js";
 import * as Price from "#domain/price.js";
 
-const Name = Schema.String.annotations({
-  arbitrary: () => () => Fixture.build((faker) => faker.company.name()),
-}).pipe(
+const Name = Schema.String.pipe(
   Schema.minLength(1),
   Schema.maxLength(255),
   Schema.trimmed(),
-  Schema.brand("Name"),
-);
+)
+  .annotations({
+    arbitrary: () => () => Fixture.build((faker) => faker.company.name()),
+  })
+  .pipe(Schema.brand("Name"));
 
 export const Public = {
   availabilities: Schema.Array(Availability.Availability).annotations({

@@ -29,7 +29,6 @@ export type FindPlaces = (
 
 export const findPlaces: FindPlaces = (search) =>
   E.gen(function* () {
-    console.log("findPlaces", search);
     const getAllPlaces = yield* Place.Gateways.GetAllPlaces;
     const places = yield* getAllPlaces();
     return pipe(

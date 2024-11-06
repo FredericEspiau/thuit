@@ -1,12 +1,14 @@
+import { SQL } from "@event-driven-io/dumbo";
 import { beforeEach, inject, type TaskContext } from "vitest";
 
 import * as Db from "#infra/db.js";
+import * as Seed from "./seed.js";
 
-type ConnectToDefaultDb = (ctx: TaskContext) => Promise<Db.Client>;
-const connectToDefaultDb: ConnectToDefaultDb = async (ctx) =>
+type ConnectToDefaultDb = (ctx: TaskContext) => Db.Client;
+const connectToDefaultDb: ConnectToDefaultDb = () =>
   Db.connect(inject("dbConfig"));
 
-type ConnectToTestDb = (ctx: TaskContext) => Promise<Db.Client>;
+type ConnectToTestDb = (ctx: TaskContext) => Db.Client;
 const connectToTestDb: ConnectToTestDb = (ctx) =>
   Db.connect({
     ...inject("dbConfig"),
@@ -18,23 +20,25 @@ type Teardown = (
   clientTestDb: Db.Client,
 ) => () => Promise<void>;
 const teardown: Teardown = (clientDefaultDb, clientTestDb) => async () => {
-  await clientTestDb.closeAll();
-  await clientDefaultDb.pg.query(
-    `DROP DATABASE "${clientTestDb.databaseName}" WITH (FORCE)`,
-  );
-  await clientDefaultDb.closeAll();
+  await clientTestDb.close();
+  await clientDefaultDb
+    .db()
+    .sql.query(
+      SQL`DROP DATABASE "${clientTestDb.database.databaseName}" WITH (FORCE)`,
+    );
+  await clientDefaultDb.close();
 };
 
 beforeEach(async function setup(ctx) {
-  const clientDefaultDb = await connectToDefaultDb(ctx);
+  const clientDefaultDb = connectToDefaultDb(ctx);
 
-  await clientDefaultDb.pg.query(`CREATE DATABASE "${ctx.task.id}"`);
+  await clientDefaultDb.db().sql.query(SQL`CREATE DATABASE "${ctx.task.id}"`);
 
-  const clientTestDb = await connectToTestDb(ctx);
+  const clientTestDb = connectToTestDb(ctx);
 
-  await Db.seed(clientTestDb);
+  await Seed.seed(clientTestDb);
 
-  ctx.batches = clientTestDb.batches;
+  ctx.places = clientTestDb.database.places;
 
   return teardown(clientDefaultDb, clientTestDb);
 });

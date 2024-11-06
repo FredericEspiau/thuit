@@ -1,12 +1,11 @@
 {
   "dependencies": {
-    "@effect/platform": "0.69.16",
-    "@effect/platform-node": "0.64.18",
-    "@effect/schema": "0.75.5",
+    "@effect/platform": "0.69.18",
+    "@effect/platform-node": "0.64.20",
     "@event-driven-io/dumbo": "0.12.0",
     "@event-driven-io/pongo": "0.16.2",
     "commander": "12.1.0",
-    "effect": "3.10.10"
+    "effect": "3.10.12"
   },
   "devDependencies": {
     "@eslint/js": "9.14.0",
@@ -15,7 +14,7 @@
     "@swc/cli": "0.5.0",
     "@swc/core": "1.8.0",
     "@swc/helpers": "0.5.13",
-    "@testcontainers/postgresql": "10.13.2",
+    "@testcontainers/postgresql": "10.14.0",
     "@types/node": "22.9.0",
     "@vitest/runner": "2.1.4",
     "chalk": "5.3.0",
@@ -24,16 +23,23 @@
     "eslint": "9.14.0",
     "eslint-plugin-perfectionist": "3.9.1",
     "globals": "15.12.0",
-    "typescript": "5.6.3",
+    "tsc-alias": "1.8.10",
     "tsx": "4.19.2",
+    "typescript": "5.6.3",
     "typescript-eslint": "8.13.0",
     "vite-tsconfig-paths": "5.1.0",
     "vitest": "2.1.4"
   },
+  "exports": {
+    "./api": {
+      "default": "./dist/src/api.js",
+      "types": "./src/api.ts"
+    }
+  },
   "name": "server",
   "private": true,
   "scripts": {
-    "build": "npx swc ./src --out-dir ./dist --watch",
+    "build": "tsc --project ./tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "dev": "tsx --watch src/index.ts",
     "start": "npx swc ./src --out-dir ./dist && node ./dist/src/index.js",
     "test": "vitest --config ./tests/config/vitest.config.ts"
