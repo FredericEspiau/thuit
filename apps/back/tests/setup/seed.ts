@@ -9,6 +9,11 @@ export const PLACES = {
     Place.Fixtures.inCity("Lille"),
   ),
   neverAvailable: Place.Fixtures.build(Place.Fixtures.neverAvailable),
+  sebastopol: Place.Fixtures.build(
+    Place.Fixtures.availableOn("2021-04-26"),
+    Place.Fixtures.named("Sébastopol"),
+    Place.Fixtures.inCity("Lille"),
+  ),
 };
 
 export const seed = async (client: Db.Client) => {

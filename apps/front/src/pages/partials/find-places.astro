@@ -1,8 +1,8 @@
 ---
-import { MyApi } from "server/api";
+import { MyApi } from "back/api";
 import { FetchHttpClient, HttpApiClient } from "@effect/platform";
 import { Effect } from "effect";
-import type { Place } from "server/dist/src/domain/place";
+import type { Place } from "back/dist/src/domain/place";
 export const partial = true;
 
 if (Astro.request.method !== "POST") {
@@ -20,7 +20,6 @@ const program = Effect.gen(function* () {
   });
 
   result = yield* client.root.findPlaces({ payload: { city } });
-  console.log(result);
 }).pipe(
   // Ensure request is aborted if the program is interrupted
   Effect.scoped,
@@ -29,27 +28,19 @@ const program = Effect.gen(function* () {
 );
 
 await Effect.runPromise(program);
-
-// const result = await fetch("http://localhost:8080/find-places", {
-//   method: "POST",
-//   body: JSON.stringify({ city }),
-// });
-//
-// const json = await result.json();
-//
-// console.log(json);
 ---
-<table>
-    <thead>
-        <tr>
-            <th>Name</th>
-        </tr>
-    </thead>
-    <tbody>
-      {result?.map((place) => (
-        <tr>
-          <td>{place.name}</td>
-        </tr>
-      ))}
-    </tbody>
-</table>
+{result?.map((place) => (
+    <div class="card card-side bg-base-100 shadow-xl">
+        <figure>
+            <img
+                src="https://img.daisyui.com/images/stock/photo-1635805737707-575885ab0820.webp"
+                alt="Movie" />
+        </figure>
+        <div class="card-body">
+            <h2 class="card-title">{place.name}</h2>
+            <div class="card-actions justify-end">
+                <button class="btn btn-primary">Watch</button>
+            </div>
+        </div>
+    </div>
+    ))}

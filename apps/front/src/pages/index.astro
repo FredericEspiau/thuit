@@ -1,24 +1,102 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import { FetchHttpClient, HttpApiClient } from "@effect/platform";
+import { Effect } from "effect";
+import type { Place } from "back/dist/src/domain/place";
+import { MyApi } from "back/api";
+
+const city = new URL(Astro.request.url).searchParams.get("city");
+
+let result: readonly Place.Place[] = [];
+
+if (city) {
+  const program = Effect.gen(function* () {
+    const client = yield* HttpApiClient.make(MyApi, {
+      baseUrl: "http://localhost:8080",
+    });
+
+    console.log(city);
+
+    result = yield* client.root.findPlaces({ payload: { city } });
+  }).pipe(
+    // Ensure request is aborted if the program is interrupted
+    Effect.scoped,
+    // Provide the HttpClient
+    Effect.provide(FetchHttpClient.layer),
+  );
+
+  await Effect.runPromise(program);
+}
 ---
 
 <Layout title="Welcome to Astro.">
-	<main>
-		<h1><span class="text-gradient">Thuit</span></h1>
-		<form hx-post="partials/find-places" hx-target="#results">
-			<label for="city">Ville</label>
-			<input type="text" id="city" name="city">
+	<div class="navbar bg-base-100">
+		<div class="flex-1">
+			<a class="btn btn-ghost text-xl">nanenv</a>
+		</div>
+		<div class="flex-none gap-2">
+			<!--<div class="form-control">-->
+			<!--	<input type="text" placeholder="Search" class="input input-bordered w-24 md:w-auto" />-->
+			<!--</div>-->
+			<div class="dropdown dropdown-end">
+				<div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+					<div class="w-10 rounded-full">
+						<img
+							alt="Tailwind CSS Navbar component"
+							src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" />
+					</div>
+				</div>
+				<ul
+					tabindex="0"
+					class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow">
+					<li><a>Organisateur</a></li>
+					<li><a>Hôte</a></li>
+					<li><a>Spectateur</a></li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	<main class="space-y-3">
+		<!--<form hx-post="partials/find-places" hx-target="#results">-->
+		<form method="get">
+			<label class="form-control w-full max-w-xs">
+				<div class="label">
+					<span class="label-text">Ville</span>
+				</div>
+				<input class="input input-bordered w-full max-w-xs" type="text" id="city" name="city" value={city} />
+			</label>
 
-			<label for="max">Prix max</label>
-			<input type="number" id="max" name="max">
-
-			<label for="when">Quand</label>
-			<input type="date" id="when" name="when">
-
-			<button type="submit">Rechercher</button>
+			<div class="form-control mt-6">
+				<button class="btn btn-primary" type="submit">
+					Rechercher
+				</button>
+			</div>
 		</form>
 
-		<div id="results"></div>
+		<div class="space-y-3">
+			{result?.map((place) => (
+				<div class="card card-side bg-base-100 card-bordered">
+					<!--<Image-->
+					<!--	src="https://img.daisyui.com/images/stock/photo-1635805737707-575885ab0820.webp"-->
+					<!--	alt="Movie"-->
+					<!--	width="200"-->
+					<!--	height="280"-->
+					<!--/>-->
+					<div class="card-body">
+						<h2 class="card-title">{place.name}</h2>
+						<div class="card-actions justify-end">
+							<div x-data="{ open: false }">
+								<button @click="open = ! open" class="btn btn-primary">Demander un devis</button>
+
+								<div x-show="open">Devis envoyé</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+
 	</main>
 </Layout>
 
@@ -32,51 +110,12 @@ import Layout from "../layouts/Layout.astro";
 		font-size: 20px;
 		line-height: 1.6;
 	}
-	.astro-a {
-		position: absolute;
-		top: -32px;
-		left: 50%;
-		transform: translatex(-50%);
-		width: 220px;
-		height: auto;
-		z-index: -1;
-	}
+
 	h1 {
 		font-size: 4rem;
 		font-weight: 700;
 		line-height: 1;
 		text-align: center;
 		margin-bottom: 1em;
-	}
-	.text-gradient {
-		background-image: var(--accent-gradient);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-size: 400%;
-		background-position: 0%;
-	}
-	.instructions {
-		margin-bottom: 2rem;
-		border: 1px solid rgba(var(--accent-light), 25%);
-		background: linear-gradient(rgba(var(--accent-dark), 66%), rgba(var(--accent-dark), 33%));
-		padding: 1.5rem;
-		border-radius: 8px;
-	}
-	.instructions code {
-		font-size: 0.8em;
-		font-weight: bold;
-		background: rgba(var(--accent-light), 12%);
-		color: rgb(var(--accent-light));
-		border-radius: 4px;
-		padding: 0.3em 0.4em;
-	}
-	.instructions strong {
-		color: rgb(var(--accent-light));
-	}
-	.link-card-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(24ch, 1fr));
-		gap: 2rem;
-		padding: 0;
 	}
 </style>

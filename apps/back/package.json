@@ -27,7 +27,7 @@
     "tsx": "4.19.2",
     "typescript": "5.6.3",
     "typescript-eslint": "8.13.0",
-    "vite-tsconfig-paths": "5.1.0",
+    "vite-tsconfig-paths": "5.1.1",
     "vitest": "2.1.4"
   },
   "exports": {
@@ -36,7 +36,7 @@
       "types": "./src/api.ts"
     }
   },
-  "name": "server",
+  "name": "back",
   "private": true,
   "scripts": {
     "build": "tsc --project ./tsconfig.build.json && tsc-alias -p tsconfig.build.json",
