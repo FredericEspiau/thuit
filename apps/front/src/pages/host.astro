@@ -1,0 +1,135 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Welcome to Astro.">
+	<div class="navbar bg-base-100">
+		<div class="flex-1">
+			<a class="btn btn-ghost text-xl">nanenv</a>
+		</div>
+		<div class="flex-none gap-2">
+			<!--<div class="form-control">-->
+			<!--	<input type="text" placeholder="Search" class="input input-bordered w-24 md:w-auto" />-->
+			<!--</div>-->
+			<div class="dropdown dropdown-end">
+				<div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+					<div class="w-10 rounded-full">
+						<img
+							alt="Tailwind CSS Navbar component"
+							src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" />
+					</div>
+				</div>
+				<ul
+					tabindex="0"
+					class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow">
+					<li><a href="/">Organisateur</a></li>
+					<li><a href="/host/">Hôte</a></li>
+					<li><a>Spectateur</a></li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	<main class="space-y-3" x-data="{ devisOpened: true }">
+		<h1>Demandes de devis</h1>
+
+		<div class="card card-side bg-base-100 card-bordered" x-show="devisOpened">
+			<div class="card-body">
+				<h2 class="card-title">La LILA</h2>
+				<p>Date: 16 novembre 2024</p>
+				<p>Type: Improvisation théâtrale</p>
+				<div class="card-actions justify-end">
+					<div x-data="{ open: false }">
+						<button @click="open = ! open" class="btn btn-primary">Envoyer</button>
+
+						<button @click="devisOpened = ! devisOpened" class="btn btn-secondary decline">Décliner</button>
+
+						<div x-show="open">Devis envoyé</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="calendar"></div>
+
+		<dialog id="my_modal_1" class="modal">
+			<div class="modal-box">
+				<form method="dialog">
+					<button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+				</form>
+				<h3 class="text-lg font-bold">Demande de devis</h3>
+				<p class="py-4">Organisateur: La LILA</p>
+				<p class="py-4">Date: 16 novembre 2024</p>
+				<p class="py-4">Type: Improvisation théâtrale</p>
+				<div class="modal-action">
+					<form method="dialog">
+						<button class="btn btn-primary">Envoyer</button>
+						<button @click="devisOpened = ! devisOpened" class="btn btn-secondary decline">Décliner</button>
+					</form>
+				</div>
+			</div>
+		</dialog>
+	</main>
+</Layout>
+
+<style>
+	main {
+		margin: auto;
+		padding: 1rem;
+		width: 1000px;
+		max-width: calc(100% - 2rem);
+		color: white;
+		font-size: 20px;
+		line-height: 1.6;
+	}
+
+	h1 {
+		font-size: 4rem;
+		font-weight: 700;
+		line-height: 1;
+		text-align: center;
+		margin-bottom: 1em;
+	}
+</style>
+
+<script>
+	import { Calendar } from "@fullcalendar/core";
+	import dayGridPlugin from "@fullcalendar/daygrid";
+	import timeGridPlugin from "@fullcalendar/timegrid";
+	import listPlugin from "@fullcalendar/list";
+	import frLocale from '@fullcalendar/core/locales/fr';
+
+	let calendarEl = document.getElementById("calendar");
+	let calendar = new Calendar(calendarEl, {
+		events: [
+			{
+				id: 'lila',
+				title  : 'La LILA',
+				start  : '2024-11-16',
+				backgroundColor: 'red',
+			},
+			{
+				title  : 'Aerosmith',
+				start  : '2024-11-21'
+			},
+		],
+		plugins: [dayGridPlugin, timeGridPlugin, listPlugin],
+		initialView: "dayGridMonth",
+		headerToolbar: {
+			left: "prev,next today",
+			center: "title",
+			right: "dayGridMonth,timeGridWeek,listWeek",
+		},
+		eventClick: function(info) {
+			my_modal_1.showModal();
+		},
+		locales: [ frLocale ],
+		locale: 'fr' // the initial locale. if not specified, uses the first one
+	});
+	calendar.render();
+	const buttons = document.querySelectorAll('button.decline');
+	buttons.forEach((button) => {
+		button.addEventListener('click', () => {
+			calendar.getEventById('lila')?.remove();
+		});
+	});
+</script>

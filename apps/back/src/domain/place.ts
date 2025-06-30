@@ -48,6 +48,7 @@ export const Private = {};
 
 export type Private = {};
 
+// @entity
 export class Place extends Entity.Entity<Place>("Place")(Public, Private) {
   copy(props: Partial<Private & Public>): Place {
     return new Place({ ...this, ...props });

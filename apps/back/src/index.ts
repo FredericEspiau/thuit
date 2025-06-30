@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { HttpApiBuilder } from "@effect/platform";
 import { HttpMiddleware, HttpServer } from "@effect/platform";
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node";
+import { Logger } from "effect";
 import * as E from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -19,7 +20,7 @@ const RootApiLive = HttpApiBuilder.group(MyApi, "root", (handlers) =>
       FindPlaces.findPlaces(payload),
       Place.Gateways.GetAllPlaces,
       () => E.succeed(Object.values(Seed.PLACES) as any),
-    );
+    ).pipe(E.withLogSpan("findPlacesUseCase"), E.provide(Logger.pretty));
     return runnable;
   }),
 );
