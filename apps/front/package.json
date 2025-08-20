@@ -12,7 +12,7 @@
     "@fullcalendar/timegrid": "6.1.15",
     "@fullcalendar/list": "6.1.15",
     "alpinejs": "3.14.3",
-    "astro": "4.16.10",
+    "astro": "4.16.19",
     "back": "workspace:*",
     "effect": "3.10.13",
     "htmx.org": "2.0.3",
